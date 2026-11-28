@@ -1,0 +1,16 @@
+import { expect, test } from '@playwright/test'
+test('language, panel visibility and dock placement survive a restart', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('menuitem', { name: 'Edit', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Preferences…' }).click()
+  await page.getByLabel('Dock on left').check()
+  await page.getByRole('combobox', { name: 'Language', exact: true }).selectOption('ja')
+  await page.getByRole('button', { name: '完了', exact: true }).click()
+  await expect(page.getByRole('menuitem', { name: 'ファイル', exact: true })).toBeVisible()
+  await page.getByRole('menuitem', { name: 'ウィンドウ', exact: true }).click()
+  await page.getByRole('menuitem', { name: '✓ カラー', exact: true }).click()
+  await page.reload()
+  await expect(page.locator('.studio')).toHaveClass(/dock-left/)
+  await expect(page.locator('[data-panel="Color"]')).toHaveCount(0)
+  await expect(page.getByRole('menuitem', { name: 'ファイル', exact: true })).toBeVisible()
+})
